@@ -2,6 +2,10 @@
 
 A copy-paste Cal.com booking component built on **API v2** and **[coss ui](https://coss.com/ui)**.
 
+**Live demo:** [cal-booker.vercel.app](https://cal-booker.vercel.app) (demo mode: bookings are simulated)
+
+![The Booker showing event info, a calendar with only bookable days enabled, and time slots](docs/screenshot.png)
+
 ```tsx
 <Booker username="your-cal-username" eventTypeSlug="30min" />
 ```
