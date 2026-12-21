@@ -1,103 +1,50 @@
-import Image from "next/image";
+import { Booker } from "@/components/cal/booker";
 
-export default function Home() {
+// Pick the calendar with ?user=<username>&event=<slug>, or set defaults in .env.local
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ user?: string; event?: string }>;
+}) {
+  const { user, event } = await searchParams;
+  const username = user ?? process.env.CAL_DEMO_USERNAME ?? "";
+  const eventTypeSlug = event ?? process.env.CAL_DEMO_EVENT_SLUG ?? "";
+  const demoMode = process.env.CAL_DEMO_MODE === "true";
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-10 sm:py-16">
+      <header className="flex flex-col gap-2">
+        <p className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
+          Cal.com API v2 · coss ui
+        </p>
+        <h1 className="font-heading font-semibold text-2xl sm:text-3xl">
+          A copy-paste booking component
+        </h1>
+        <p className="max-w-2xl text-muted-foreground">
+          One React component plus a small proxy route. No <code>@calcom/atoms</code>, no
+          OAuth client: it reads public availability from API v2 and books into any Cal.com event
+          type.
+        </p>
+        {demoMode && (
+          <p className="w-fit rounded-md bg-warning/10 px-2 py-1 text-warning-foreground text-xs">
+            Demo mode: bookings are simulated and nothing reaches the host&apos;s calendar.
+          </p>
+        )}
+      </header>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      {username && eventTypeSlug ? (
+        <Booker username={username} eventTypeSlug={eventTypeSlug} />
+      ) : (
+        <p className="text-muted-foreground">
+          Add <code>?user=&lt;cal-username&gt;&amp;event=&lt;event-slug&gt;</code> to the URL, or
+          set <code>CAL_DEMO_USERNAME</code> and <code>CAL_DEMO_EVENT_SLUG</code>.
+        </p>
+      )}
+
+      <footer className="text-muted-foreground text-xs">
+        Source: <code>src/components/cal/booker.tsx</code> ·{" "}
+        <code>src/app/api/cal/[...path]/route.ts</code>
       </footer>
-    </div>
+    </main>
   );
 }

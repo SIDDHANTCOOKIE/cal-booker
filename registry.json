@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "cal-booker",
+  "homepage": "https://github.com/SIDDHANTCOOKIE/cal-booker",
+  "items": [
+    {
+      "name": "cal-booker",
+      "type": "registry:block",
+      "title": "Cal.com Booker",
+      "description": "A booking flow (event info, calendar, time slots, attendee form, confirmation) on Cal.com API v2 and coss ui.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@coss/alert",
+        "@coss/avatar",
+        "@coss/badge",
+        "@coss/button",
+        "@coss/calendar",
+        "@coss/card",
+        "@coss/field",
+        "@coss/input",
+        "@coss/scroll-area",
+        "@coss/segmented-control",
+        "@coss/select",
+        "@coss/skeleton",
+        "@coss/textarea"
+      ],
+      "files": [
+        {
+          "path": "src/components/cal/booker.tsx",
+          "type": "registry:component",
+          "target": "components/cal/booker.tsx"
+        },
+        {
+          "path": "src/lib/cal.ts",
+          "type": "registry:lib",
+          "target": "lib/cal.ts"
+        },
+        {
+          "path": "src/app/api/cal/[...path]/route.ts",
+          "type": "registry:file",
+          "target": "app/api/cal/[...path]/route.ts"
+        }
+      ],
+      "envVars": {
+        "CAL_API_URL": "https://api.cal.com/v2",
+        "CAL_API_KEY": ""
+      }
+    }
+  ]
+}

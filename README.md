@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# cal-booker
 
-## Getting Started
+A copy-paste Cal.com booking component built on **API v2** and **[coss ui](https://coss.com/ui)**.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```tsx
+<Booker username="your-cal-username" eventTypeSlug="30min" />
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It shows the event info, a month calendar with only bookable days enabled, time slots (12h/24h, any time zone), an attendee form, and a confirmation. It works with any public Cal.com event type, and you don't need an OAuth client or the platform plan.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Why
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`@calcom/atoms` is in maintenance mode, and Cal.com has said the next generation of atoms will be copy-paste components built on coss ui and API v2. This repo is a working attempt at the first one, the Booker.
 
-## Learn More
+## Install into your app
 
-To learn more about Next.js, take a look at the following resources:
+Requires Next.js (App Router) + Tailwind v4 with coss ui set up (`npx shadcn@latest init @coss/style`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx shadcn@latest add https://raw.githubusercontent.com/SIDDHANTCOOKIE/cal-booker/main/public/r/cal-booker.json
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This adds three files and pulls in the coss ui components they use:
 
-## Deploy on Vercel
+| File | What it does |
+| --- | --- |
+| `components/cal/booker.tsx` | The component |
+| `lib/cal.ts` | Typed client for the 3 endpoints + date helpers (no date library) |
+| `app/api/cal/[...path]/route.ts` | Server proxy to API v2 |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Props
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Prop | Type | Default |
+| --- | --- | --- |
+| `username` | `string` | required |
+| `eventTypeSlug` | `string` | required |
+| `apiPath` | `string` | `"/api/cal"` |
+| `defaultTimeZone` | `string` | browser time zone |
+| `defaultAttendee` | `{ name?, email? }` | — |
+| `metadata` | `Record<string, string>` | — (stored on the booking) |
+| `onBookingSuccess` | `(booking) => void` | — |
+| `className` | `string` | — |
+
+## How it talks to API v2
+
+| Step | Endpoint | `cal-api-version` |
+| --- | --- | --- |
+| Event info | `GET /v2/event-types?username=&eventSlug=` | `2026-06-12` |
+| Availability | `GET /v2/slots?username=&eventTypeSlug=&start=&end=&timeZone=` | `2024-09-04` |
+| Book | `POST /v2/bookings` | `2026-02-25` |
+
+Each endpoint is versioned on its own, and leaving the header off quietly falls back to an older version. The proxy pins the versions in one place, keeps an optional `CAL_API_KEY` off the client, and allows only these three routes. Slots are fetched one month at a time and refetched when the month, time zone or duration changes.
+
+## Environment
+
+```bash
+CAL_API_URL=https://api.cal.com/v2   # optional, e.g. a self-hosted instance
+CAL_API_KEY=                          # optional
+CAL_DEMO_MODE=true                    # simulate bookings (nothing reaches the host's calendar)
+CAL_DEMO_USERNAME=                    # defaults for the demo page
+CAL_DEMO_EVENT_SLUG=
+```
+
+## Run the demo
+
+```bash
+npm install
+cp .env.example .env.local   # fill in your own Cal.com username + event slug
+npm run dev                  # http://localhost:3000  (or ?user=<username>&event=<slug>)
+```
+
+## Not done yet
+
+- Custom booking questions (only name, email and notes for now)
+- Team / collective event types (`teamSlug`), seated events, rescheduling
+- Dark mode pass, i18n of labels
+- Tests beyond the Playwright run-through
